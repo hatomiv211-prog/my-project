@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>منصة بيع المنتجات - Store Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            direction: rtl;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        /* Navigation Bar */
+        .navbar {
+            background: linear-gradient(90deg, #1a1a2e 0%, #16213e 100%);
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            color: #fff;
+            font-size: 1.8rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .nav-controls {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .lang-toggle {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .lang-toggle:hover {
+            background: #764ba2;
+            transform: scale(1.05);
+        }
+
+        .user-icon {
+            color: #fff;
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        /* Header Info */
+        .header-info {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .header-info h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .header-info p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Search Bar */
+        .search-container {
+            background: white;
+            padding: 2rem;
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .search-box {
+            flex: 1;
+            min-width: 250px;
+            padding: 0.8rem 1.5rem;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+
+        .search-box:focus {
+            border-color: #764ba2;
+            box-shadow: 0 0 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .search-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem 2rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: white;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 450px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: left;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close:hover {
+            color: #764ba2;
+        }
+
+        .modal h2 {
+            color: #1a1a2e;
+            margin-bottom: 1.5rem;
+            text-align: right;
+        }
+
+        .form-group {
+            margin-bottom: 1rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #333;
+            font-weight: bold;
+            text-align: right;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s;
+            text-align: right;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Welcome Section */
+        .welcome-section {
+            background: white;
+            padding: 3rem 2rem;
+            margin: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            text-align: center;
+            animation: fadeIn 0.6s;
+        }
+
+        .welcome-section h2 {
+            color: #1a1a2e;
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .welcome-section p {
+            color: #666;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 1.5rem;
+        }
+
+        .welcome-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1rem;
+            transition: all 0.3s;
+            margin: 0.5rem;
+        }
+
+        .welcome-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Products Container */
+        .products-container {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .products-title {
+            color: white;
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: white;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+            text-align: right;
+        }
+
+        .product-name {
+            color: #1a1a2e;
+            font-size: 1.1rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-description {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 1rem;
+            line-height: 1.5;
+        }
+
+        .product-price {
+            color: #764ba2;
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .add-to-cart:hover {
+            transform: scale(1.02);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        /* Footer */
+        .footer {
+            background: #1a1a2e;
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            margin-top: 2rem;
+        }
+
+        .footer p {
+            margin-bottom: 0.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .header-info h1 {
+                font-size: 1.8rem;
+            }
+
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+
+            .search-container {
+                flex-direction: column;
+            }
+
+            .search-box {
+                width: 100%;
+            }
+        }
+
+        .welcome-hidden {
+            display: none;
+        }
+
+        .shopping-hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <div class="navbar">
+        <div class="logo" id="logo">🛍️ منصة التسوق الذكية</div>
+        <div class="nav-controls">
+            <button class="lang-toggle" onclick="toggleLanguage()" id="langBtn">English</button>
+            <span class="user-icon" onclick="openLoginModal()" title="تسجيل الدخول">👤</span>
+        </div>
+    </div>
+
+    <!-- Welcome Section -->
+    <div id="welcomeSection" class="welcome-section">
+        <h2 id="welcomeTitle">مرحباً بك في منصتنا</h2>
+        <p id="welcomeText">
+            منصة تسوق متطورة توفر أفضل المنتجات بأسعار تنافسية. اكتشف مجموعة واسعة من المنتجات عالية الجودة واستمتع بتجربة تسوق رائعة.
+        </p>
+        <button class="welcome-btn" onclick="goToShopping()" id="startBtn">ابدأ التسوق الآن</button>
+    </div>
+
+    <!-- Header Info -->
+    <div id="headerInfo" class="header-info shopping-hidden">
+        <h1 id="siteTitle">منصة التسوق الذكية</h1>
+        <p id="siteSubtitle">اكتشف منتجاتنا المميزة بأفضل الأسعار</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div id="searchSection" class="search-container shopping-hidden">
+        <input type="text" id="searchBox" class="search-box" placeholder="ابحث عن المنتجات..." onkeyup="filterProducts()">
+        <button class="search-btn" onclick="filterProducts()" id="searchBtn">🔍 بحث</button>
+    </div>
+
+    <!-- Products Container -->
+    <div id="productsSection" class="products-container shopping-hidden">
+        <h2 class="products-title" id="productsTitle">منتجاتنا المميزة</h2>
+        <div class="products-grid" id="productsGrid"></div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+        <p id="footerText">© 2026 منصة التسوق الذكية. جميع الحقوق محفوظة</p>
+        <p id="footerContact">البريد الإلكتروني: info@smartstore.com | الهاتف: +966 50 123 4567</p>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeLoginModal()">&times;</span>
+            <h2 id="loginTitle">تسجيل الدخول</h2>
+            <div class="form-group">
+                <label for="email" id="emailLabel">البريد الإلكتروني:</label>
+                <input type="email" id="email" placeholder="أدخل بريدك الإلكتروني">
+            </div>
+            <div class="form-group">
+                <label for="password" id="passwordLabel">كلمة المرور:</label>
+                <input type="password" id="password" placeholder="أدخل كلمة المرور">
+            </div>
+            <button class="submit-btn" onclick="handleLogin()" id="loginBtn">دخول</button>
+        </div>
+    </div>
+
+    <script>
+        // Products Data
+        const products = [
+            { id: 1, name: 'هاتف ذكي X1', nameEn: 'Smart Phone X1', price: 1299, emoji: '📱', desc: 'هاتف ذكي بأحدث التقنيات', descEn: 'Latest smartphone technology' },
+            { id: 2, name: 'سماعة بلوتوث', nameEn: 'Bluetooth Headphones', price: 299, emoji: '🎧', desc: 'صوت عالي الجودة', descEn: 'High quality sound' },
+            { id: 3, name: 'كاميرا احترافية', nameEn: 'Professional Camera', price: 2499, emoji: '📷', desc: 'لتصوير احترافي', descEn: 'Professional photography' },
+            { id: 4, name: 'ساعة ذكية', nameEn: 'Smart Watch', price: 599, emoji: '⌚', desc: 'متابعة صحتك', descEn: 'Health tracking' },
+            { id: 5, name: 'جهاز لابتوب', nameEn: 'Laptop Computer', price: 3299, emoji: '💻', desc: 'للعمل والدراسة', descEn: 'For work and study' },
+            { id: 6, name: 'لوحة رسم ديجيتال', nameEn: 'Digital Drawing Pad', price: 899, emoji: '🖌️', desc: 'للفنانين المحترفين', descEn: 'For professional artists' },
+            { id: 7, name: 'ماوس لاسلكي', nameEn: 'Wireless Mouse', price: 149, emoji: '🖱️', desc: 'دقة عالية', descEn: 'High precision' },
+            { id: 8, name: 'لوحة مفاتيح ميكانيكية', nameEn: 'Mechanical Keyboard', price: 449, emoji: '⌨️', desc: 'للعاب السريعة', descEn: 'For fast gaming' },
+            { id: 9, name: 'شاشة 4K', nameEn: '4K Monitor', price: 1899, emoji: '🖥️', desc: 'دقة فائقة', descEn: 'Ultra high definition' },
+            { id: 10, name: 'بطارية خارجية', nameEn: 'Power Bank', price: 199, emoji: '🔋', desc: 'شحن سريع', descEn: 'Fast charging' },
+            { id: 11, name: 'كابل USB-C', nameEn: 'USB-C Cable', price: 79, emoji: '🔌', desc: 'توصيل سريع', descEn: 'Fast connection' },
+            { id: 12, name: 'محول كهربائي', nameEn: 'Power Adapter', price: 129, emoji: '⚡', desc: 'آمن وموثوق', descEn: 'Safe and reliable' },
+            { id: 13, name: 'حقيبة حماية', nameEn: 'Protective Case', price: 89, emoji: '👜', desc: 'حماية كاملة', descEn: 'Full protection' },
+            { id: 14, name: 'واقي شاشة', nameEn: 'Screen Protector', price: 49, emoji: '🛡️', desc: 'حماية الشاشة', descEn: 'Screen protection' },
+            { id: 15, name: 'عدسة كاميرا', nameEn: 'Camera Lens', price: 1299, emoji: '🔭', desc: 'دقة عالية جداً', descEn: 'Ultra high quality' },
+            { id: 16, name: 'ثلاثي الأرجل', nameEn: 'Tripod Stand', price: 199, emoji: '📹', desc: 'للتصوير المستقر', descEn: 'Stable shooting' },
+            { id: 17, name: 'إضاءة ليد', nameEn: 'LED Light', price: 299, emoji: '💡', desc: 'إضاءة احترافية', descEn: 'Professional lighting' },
+            { id: 18, name: 'ميكروفون', nameEn: 'Microphone', price: 449, emoji: '🎤', desc: 'صوت واضح جداً', descEn: 'Crystal clear sound' },
+            { id: 19, name: 'مكبر صوت', nameEn: 'Speaker', price: 599, emoji: '🔊', desc: 'صوت قوي', descEn: 'Powerful sound' },
+            { id: 20, name: 'جهاز شحن سريع', nameEn: 'Fast Charger', price: 249, emoji: '⚙️', desc: 'شحن فائق السرعة', descEn: 'Ultra fast charging' },
+            { id: 21, name: 'حامل هاتف', nameEn: 'Phone Holder', price: 79, emoji: '📱', desc: 'حامل متين', descEn: 'Durable holder' },
+            { id: 22, name: 'غطاء عدسة', nameEn: 'Lens Cap', price: 49, emoji: '🔐', desc: 'حماية العدسة', descEn: 'Lens protection' },
+            { id: 23, name: 'حقيبة كاميرا', nameEn: 'Camera Bag', price: 399, emoji: '👝', desc: 'حقيبة فاخرة', descEn: 'Luxury bag' },
+            { id: 24, name: 'بطاقة ذاكرة', nameEn: 'Memory Card', price: 199, emoji: '💾', desc: 'سعة كبيرة', descEn: 'Large capacity' },
+            { id: 25, name: 'وصلة HDMI', nameEn: 'HDMI Cable', price: 99, emoji: '📺', desc: 'جودة عالية', descEn: 'High quality' }
+        ];
+
+        let currentLanguage = 'ar';
+
+        // Initialize products
+        function initProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = '';
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image">${product.emoji}</div>
+                    <div class="product-info">
+                        <div class="product-name">${currentLanguage === 'ar' ? product.name : product.nameEn}</div>
+                        <div class="product-description">${currentLanguage === 'ar' ? product.desc : product.descEn}</div>
+                        <div class="product-price">${product.price} ر.س</div>
+                        <button class="add-to-cart" onclick="addToCart(${product.id})">${currentLanguage === 'ar' ? 'إضافة للسلة' : 'Add to Cart'}</button>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Filter products based on search
+        function filterProducts() {
+            const searchTerm = document.getElementById('searchBox').value.toLowerCase();
+            const cards = document.querySelectorAll('.product-card');
+            cards.forEach(card => {
+                const text = card.textContent.toLowerCase();
+                card.style.display = text.includes(searchTerm) ? 'block' : 'none';
+            });
+        }
+
+        // Toggle language
+        function toggleLanguage() {
+            currentLanguage = currentLanguage === 'ar' ? 'en' : 'ar';
+            document.body.dir = currentLanguage === 'ar' ? 'rtl' : 'ltr';
+            updateLanguage();
+            initProducts();
+        }
+
+        // Update all text based on language
+        function updateLanguage() {
+            const text = {
+                ar: {
+                    logo: '🛍️ منصة التسوق الذكية',
+                    langBtn: 'English',
+                    welcomeTitle: 'مرحباً بك في منصتنا',
+                    welcomeText: 'منصة تسوق متطورة توفر أفضل المنتجات بأسعار تنافسية. اكتشف مجموعة واسعة من المنتجات عالية الجودة واستمتع بتجربة تسوق رائعة.',
+                    startBtn: 'ابدأ التسوق الآن',
+                    siteTitle: 'منصة التسوق الذكية',
+                    siteSubtitle: 'اكتشف منتجاتنا المميزة بأفضل الأسعار',
+                    searchBox: 'ابحث عن المنتجات...',
+                    searchBtn: '🔍 بحث',
+                    productsTitle: 'منتجاتنا المميزة',
+                    loginTitle: 'تسجيل الدخول',
+                    emailLabel: 'البريد الإلكتروني:',
+                    passwordLabel: 'كلمة المرور:',
+                    loginBtn: 'دخول',
+                    footerText: '© 2026 منصة التسوق الذكية. جميع الحقوق محفوظة',
+                    footerContact: 'البريد الإلكتروني: info@smartstore.com | الهاتف: +966 50 123 4567'
+                },
+                en: {
+                    logo: '🛍️ Smart Store Platform',
+                    langBtn: 'العربية',
+                    welcomeTitle: 'Welcome to Our Platform',
+                    welcomeText: 'An advanced shopping platform offering the best products at competitive prices. Discover a wide range of high-quality products and enjoy a wonderful shopping experience.',
+                    startBtn: 'Start Shopping Now',
+                    siteTitle: 'Smart Store Platform',
+                    siteSubtitle: 'Discover our exclusive products at the best prices',
+                    searchBox: 'Search for products...',
+                    searchBtn: '🔍 Search',
+                    productsTitle: 'Our Featured Products',
+                    loginTitle: 'Login',
+                    emailLabel: 'Email:',
+                    passwordLabel: 'Password:',
+                    loginBtn: 'Login',
+                    footerText: '© 2026 Smart Store Platform. All rights reserved',
+                    footerContact: 'Email: info@smartstore.com | Phone: +966 50 123 4567'
+                }
+            };
+
+            const lang = text[currentLanguage];
+            document.getElementById('logo').textContent = lang.logo;
+            document.getElementById('langBtn').textContent = lang.langBtn;
+            document.getElementById('welcomeTitle').textContent = lang.welcomeTitle;
+            document.getElementById('welcomeText').textContent = lang.welcomeText;
+            document.getElementById('startBtn').textContent = lang.startBtn;
+            document.getElementById('siteTitle').textContent = lang.siteTitle;
+            document.getElementById('siteSubtitle').textContent = lang.siteSubtitle;
+            document.getElementById('searchBox').placeholder = lang.searchBox;
+            document.getElementById('searchBtn').textContent = lang.searchBtn;
+            document.getElementById('productsTitle').textContent = lang.productsTitle;
+            document.getElementById('loginTitle').textContent = lang.loginTitle;
+            document.getElementById('emailLabel').textContent = lang.emailLabel;
+            document.getElementById('passwordLabel').textContent = lang.passwordLabel;
+            document.getElementById('loginBtn').textContent = lang.loginBtn;
+            document.getElementById('footerText').textContent = lang.footerText;
+            document.getElementById('footerContact').textContent = lang.footerContact;
+        }
+
+        // Modal functions
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'block';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+            if (email && password) {
+                alert(currentLanguage === 'ar' ? 'تم تسجيل الدخول بنجاح!' : 'Login successful!');
+                closeLoginModal();
+                document.getElementById('email').value = '';
+                document.getElementById('password').value = '';
+            } else {
+                alert(currentLanguage === 'ar' ? 'يرجى ملء جميع الحقول' : 'Please fill all fields');
+            }
+        }
+
+        // Shopping functions
+        function goToShopping() {
+            document.getElementById('welcomeSection').classList.add('welcome-hidden');
+            document.getElementById('headerInfo').classList.remove('shopping-hidden');
+            document.getElementById('searchSection').classList.remove('shopping-hidden');
+            document.getElementById('productsSection').classList.remove('shopping-hidden');
+        }
+
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            alert(currentLanguage === 'ar' ? 
+                `تمت إضافة ${product.name} للسلة!` : 
+                `${product.nameEn} added to cart!`);
+        }
+
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            const modal = document.getElementById('loginModal');
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        // Initialize on load
+        window.onload = function() {
+            initProducts();
+            updateLanguage();
+        }
+    </script>
+</body>
+</html>
